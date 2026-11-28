@@ -22,7 +22,8 @@ public class ImageUploadService {
             return uploadResult.get("url").toString();
 
         } catch (Exception e) {
-            throw new RuntimeException("Image upload failed");
+            e.printStackTrace();
+            throw new RuntimeException("Image upload failed: " + e.getMessage());
         }
     }
 }
