@@ -1,8 +1,14 @@
 # 🚀 CivicFix – Geo-Based Civic Complaint Management Platform
 
-CivicFix is a geo-based civic complaint management platform that enables citizens to report public issues such as garbage accumulation, sanitation problems, and other civic infrastructure concerns using image evidence and live location data.
+CivicFix is a geo-based civic complaint management platform that enables citizens to report public issues such as garbage accumulation, sanitation problems, and other civic infrastructure concerns using image evidence and geographical location data.
 
-The platform uses geographical coordinates to identify the appropriate municipality and includes duplicate complaint detection using spatial validation.
+The platform uses geographical coordinates to identify the appropriate municipality and implements duplicate complaint detection using spatial validation.
+
+🌐 **Live Application:** https://civicfix-8w0l.onrender.com
+
+📂 **GitHub Repository:** https://github.com/ankitakr9/civicfix
+
+---
 
 ## 📸 Application Screenshots
 
@@ -16,14 +22,15 @@ The platform uses geographical coordinates to identify the appropriate municipal
 
 ## ✨ Features
 
-- **OTP-Based Authentication:** Phone number authentication using Redis for temporary OTP storage.
-- **JWT Authentication:** Secure REST API authentication using JSON Web Tokens.
+- **OTP-Based Authentication:** Phone number authentication with OTP generation and temporary storage using Redis.
+- **JWT Authentication:** Secures REST API authentication using JSON Web Tokens.
 - **Geo-Based Complaint Routing:** Identifies the appropriate municipality using geographical coordinates.
-- **Image Upload:** Uploads complaint images to Cloudinary and stores their URLs.
-- **Duplicate Complaint Detection:** Detects nearby duplicate complaints using Haversine distance calculation (100-meter radius and a time window).
-- **Redis Integration:** Stores OTP data for verification.
+- **Image Upload:** Uploads complaint images to Cloudinary and uses secure HTTPS image URLs.
+- **Duplicate Complaint Detection:** Detects nearby duplicate complaints using Haversine distance calculation within a 100-meter radius and a defined time window.
+- **Redis Integration:** Stores OTP data temporarily for verification.
 - **Complaint Management:** Supports civic complaint submission and tracking.
-- **Dockerized Environment:** Uses Docker Compose to run MySQL and Redis.
+- **Dockerized Environment:** Uses Docker and Docker Compose for containerized application and local database services.
+- **Cloud Deployment:** Deployed on Render with TiDB Cloud (MySQL-compatible database) and Upstash Redis.
 
 ---
 
@@ -31,16 +38,17 @@ The platform uses geographical coordinates to identify the appropriate municipal
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Java |
+| Programming Language | Java 21 |
 | Backend Framework | Spring Boot |
 | Security | Spring Security, JWT |
 | ORM | Hibernate, Spring Data JPA |
-| Database | MySQL |
-| OTP Storage | Redis |
+| Database | MySQL, TiDB Cloud |
+| OTP Storage | Redis, Upstash Redis |
 | Image Storage | Cloudinary |
 | Containerization | Docker, Docker Compose |
 | Frontend | HTML, CSS, JavaScript |
 | Build Tool | Maven |
+| Deployment | Render |
 
 ---
 
@@ -58,7 +66,7 @@ flowchart TD
 
     API --> ComplaintService[Complaint Service]
 
-    ComplaintService --> DB[(MySQL)]
+    ComplaintService --> DB[(MySQL / TiDB Cloud)]
     ComplaintService --> Cloudinary[Cloudinary Image Storage]
 
     ComplaintService --> Geo[Geographical Validation]
@@ -73,12 +81,12 @@ flowchart TD
 2. Backend generates an OTP and stores it temporarily in Redis.
 3. Citizen verifies the OTP and receives a JWT token.
 4. Citizen uploads an image of the civic issue.
-5. Image is uploaded to Cloudinary.
+5. Image is uploaded to Cloudinary using a secure HTTPS URL.
 6. Citizen submits the complaint with its description and geographical coordinates.
-7. Backend checks for nearby duplicate complaints.
+7. Backend checks for nearby duplicate complaints using the Haversine distance formula.
 8. The complaint is associated with the appropriate municipality based on geographical boundaries.
 
-**Note:** OTP is currently logged in the backend console for development and testing. An SMS gateway can be integrated for actual SMS delivery.
+**Note:** OTPs are currently generated and stored in Redis and printed in backend logs for development and testing. An SMS gateway can be integrated for actual SMS delivery.
 
 ---
 
@@ -114,7 +122,7 @@ Form Data:
 file: image.jpg
 ```
 
-Returns the uploaded image URL.
+Returns the uploaded Cloudinary image URL.
 
 ### 4. Create Complaint
 
@@ -130,6 +138,32 @@ Example request:
   "description": "Garbage on road"
 }
 ```
+
+---
+
+## ☁️ Cloud Deployment
+
+CivicFix is deployed using the following services:
+
+| Service | Purpose |
+|---|---|
+| Render | Spring Boot application hosting |
+| TiDB Cloud | Cloud-hosted MySQL-compatible database |
+| Upstash Redis | Cloud Redis for temporary OTP storage |
+| Cloudinary | Complaint image storage |
+| Docker | Application containerization |
+
+### Deployment Configuration
+
+- Application packaged and deployed using a multi-stage Dockerfile.
+- Render automatically provides the application port through the `PORT` environment variable.
+- Database and Redis connections are configured using environment variables.
+- Cloudinary credentials and JWT secret are configured securely through Render environment variables.
+- Sensitive configuration files are excluded from Git using `.gitignore` and `.dockerignore`.
+
+**Live Application:** https://civicfix-8w0l.onrender.com
+
+**Note:** Render's free instance may spin down after inactivity, so the first request can take additional time to respond.
 
 ---
 
@@ -198,7 +232,7 @@ cloudinary.api-secret=your_api_secret
 jwt.secret=your_secure_random_secret
 ```
 
-**Important:** Never commit `application.properties` or expose API secrets and passwords on GitHub.
+**Important:** Never commit `application.properties` or expose API secrets, database passwords, or JWT secrets on GitHub.
 
 ### 4. Run the Application
 
@@ -221,6 +255,26 @@ Open your browser:
 ```text
 http://localhost:8080/
 ```
+
+---
+
+## 🐳 Docker Configuration
+
+CivicFix includes Docker configuration for building and running the Spring Boot application.
+
+Build the Docker image:
+
+```bash
+docker build -t civicfix .
+```
+
+Run the container:
+
+```bash
+docker run -d --name civicfix -p 8080:8080 civicfix
+```
+
+For cloud deployment, configure the required database, Redis, Cloudinary, and JWT environment variables.
 
 ---
 
@@ -247,6 +301,8 @@ CivicFix/
 │   ├── login.png
 │   └── dashboard.png
 │
+├── Dockerfile
+├── .dockerignore
 ├── docker-compose.yml
 ├── pom.xml
 └── README.md
