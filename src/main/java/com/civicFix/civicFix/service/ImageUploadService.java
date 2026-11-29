@@ -1,3 +1,4 @@
+
 package com.civicFix.civicFix.service;
 
 import com.cloudinary.Cloudinary;
@@ -19,7 +20,8 @@ public class ImageUploadService {
             Map uploadResult = cloudinary.uploader()
                     .upload(file.getBytes(), Map.of());
 
-            return uploadResult.get("url").toString();
+            // Return secure HTTPS image URL
+            return uploadResult.get("secure_url").toString();
 
         } catch (Exception e) {
             e.printStackTrace();
